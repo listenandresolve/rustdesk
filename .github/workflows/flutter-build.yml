@@ -1334,8 +1334,10 @@ jobs:
           # ========================================
           # Préparation des ressources...
           echo -n "🟢 Préparation des ressources..."
-          brew install imagemagick
-          echo "$(brew --prefix imagemagick)/bin" >> $GITHUB_PATH
+          # sips (natif macOS) au lieu d ImageMagick : Homebrew n a plus de bottles Intel,
+          # son installation recompile toutes les dépendances (50 min sur macos-26-intel).
+          # sips -Z garde les proportions, comme le -resize NxN d origine.
+          resize(){ sips -Z "$1" "$2" --out "$3" >/dev/null; }
           # Create all necessary directories first
           mkdir -p ./res
           mkdir -p ./flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset
@@ -1354,24 +1356,24 @@ jobs:
           # ========================================
           # Créer toutes les tailles d'icônes nécessaires
           echo -n "🟢 Création des icones..."
-          magick ./res/icon.png -resize 32x32 ./res/32x32.png
-          magick ./res/icon.png -resize 64x64 ./res/64x64.png
-          magick ./res/icon.png -resize 128x128 ./res/128x128.png
+          resize 32 ./res/icon.png ./res/32x32.png
+          resize 64 ./res/icon.png ./res/64x64.png
+          resize 128 ./res/icon.png ./res/128x128.png
           
           # Icône de la barre de titre : vrai SVG vectoriel à fond transparent (pas de conversion du PNG)
           curl -fsSL --retry 3 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" -H "Accept: image/svg+xml,image/*,*/*;q=0.8" -o ./flutter/assets/icon.svg https://listenandresolve.com/rustdesk/icon.svg
           
           # Create macOS app icons
-          magick ./res/icon.png -resize 16x16 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png"
-          magick ./res/icon.png -resize 32x32 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png"
-          magick ./res/icon.png -resize 64x64 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png"
-          magick ./res/icon.png -resize 128x128 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png"
-          magick ./res/icon.png -resize 256x256 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png"
-          magick ./res/icon.png -resize 512x512 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png"
-          magick ./res/icon.png -resize 1024x1024 "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png"
+          resize 16 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png"
+          resize 32 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png"
+          resize 64 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png"
+          resize 128 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png"
+          resize 256 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png"
+          resize 512 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png"
+          resize 1024 ./res/icon.png "flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png"
 
           # Create macOS specific icons
-          magick ./res/icon.png -resize 128x128 ./res/mac-icon.png
+          resize 128 ./res/icon.png ./res/mac-icon.png
             
           # Create AppIcon.icns (macOS native icon format)
           mkdir -p ./iconset.iconset
